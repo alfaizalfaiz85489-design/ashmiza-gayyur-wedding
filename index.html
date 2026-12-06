@@ -945,17 +945,21 @@
      the last guest's name again */
   var clearOnNextOpen = false;
   var GUEST_BASE_CQW = [6.3, 5.5, 5.5];
-  (function guestFromLink(){
+  /* true once the owner has written a name in the sheet this
+     visit: that name is not in the address, so coming back to
+     the page must restore it rather than re-read the address */
+  var ownerWroteGuest = false;
+  function guestLinesFromUrl(){
     try{
       var q = new URLSearchParams(window.location.search);
       var h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       var get = function(k){
         return (q.get(k) || h.get(k) || "").replace(/\s+/g, " ").trim().slice(0, 48);
       };
-      var lines = [get("to") || get("guest"), get("to2"), get("to3")];
-      if (lines.some(Boolean)) guestLines = lines;
-    }catch(e){ /* no name in the link: the lines stay blank */ }
-  })();
+      return [get("to") || get("guest"), get("to2"), get("to3")];
+    }catch(e){ return ["", "", ""]; }
+  }
+  guestLines = guestLinesFromUrl();
 
   function applyGuest(){
     var els = document.querySelectorAll(".guest-line");
@@ -983,6 +987,7 @@
   }
   function readGuestInputs(){
     guestLines = guestInputs.map(function(input){ return input.value.trim(); });
+    ownerWroteGuest = true;
     applyGuest();
   }
   function setGuestStatus(text){
@@ -994,6 +999,7 @@
      too, so reloading the page cannot bring it back */
   function clearGuestName(){
     guestLines = ["", "", ""];
+    ownerWroteGuest = false;
     guestInputs.forEach(function(input){ input.value = ""; });
     applyGuest();
     try{
@@ -1007,6 +1013,44 @@
         (qs ? "?" + qs : "") + (hs ? "#" + hs : ""));
     }catch(e){ /* address left as it is; the name is still cleared */ }
   }
+  /* Guest links differ only in the #to= part of the address, so
+     opening another guest's link in the same tab or WhatsApp
+     view does not reload the page — without this, the cover
+     kept showing the previous guest until a fresh load finally
+     replaced it a few seconds later. The address is the truth:
+     re-read it the moment it changes, and whenever the page is
+     shown again, so the name on the cover is always the name
+     in the link that was opened (blank for the plain link). */
+  function syncGuestFromUrl(){
+    guestLines = guestLinesFromUrl();
+    ownerWroteGuest = false;
+    clearOnNextOpen = false;
+    guestInputs.forEach(function(input){ input.value = ""; });
+    applyGuest();
+  }
+  window.addEventListener("hashchange", syncGuestFromUrl);
+  window.addEventListener("popstate", syncGuestFromUrl);
+  /* When the page is left, blank the name in the page itself
+     (the name is kept in memory, not erased). Browsers and
+     WhatsApp's in-app view can show the page they last had —
+     restored from cache, or held on screen while the next
+     guest's link loads — and that leftover page must never
+     carry the previous guest's name. Coming back rewrites the
+     right name straight away: the one in the address, or the
+     one the owner just wrote in the sheet. */
+  function blankGuestDom(){
+    var spans = document.querySelectorAll(".guest-line span");
+    for (var i = 0; i < spans.length; i++) spans[i].textContent = "";
+  }
+  function restoreGuestDom(){
+    if (ownerWroteGuest) applyGuest(); else syncGuestFromUrl();
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) blankGuestDom(); else restoreGuestDom();
+  });
+  window.addEventListener("pagehide", blankGuestDom);
+  window.addEventListener("beforeunload", blankGuestDom);
+  window.addEventListener("pageshow", restoreGuestDom);
   function openGuestSheet(){
     if (!ownerUnlocked) return;
     if (clearOnNextOpen){
@@ -1102,7 +1146,12 @@
   /* typing a new name in this visit cancels the pending clear,
      so closing and reopening keeps what was just typed */
   guestInputs.forEach(function(input){
-    input.addEventListener("input", function(){ clearOnNextOpen = false; });
+    input.addEventListener("input", function(){
+      clearOnNextOpen = false;
+      /* typed but not yet written/sent: coming back to the page
+         must keep these fields, not re-read the address */
+      ownerWroteGuest = true;
+    });
   });
   /* The full published invitation link with the guest name
      included (#to=Guest+Name). Opening it shows the full
