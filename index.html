@@ -68,10 +68,6 @@
     --card-radius:
       calc(var(--card-w) / 2) calc(var(--card-w) / 2) 16px 16px /
       calc(var(--card-w) * .22) calc(var(--card-w) * .22) 16px 16px;
-    /* pointer / idle-sway position, -1..1, set from JS: drives the
-       card tilt, the light on its face, its shadow and the
-       parallax of arch, orbs and petals */
-    --px:0; --py:0;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html{height:100%; background:#05120d}
@@ -115,7 +111,7 @@
   /* gold dust drifting in front of the card */
   .spark{
     position:absolute; border-radius:50%; background:#f3d98b;
-    box-shadow:0 0 9px 2px rgba(243,217,139,.55);
+    box-shadow:0 0 6px 1px rgba(243,217,139,.5);
     opacity:0; animation:twinkle ease-in-out infinite;
   }
   @keyframes twinkle{
@@ -130,8 +126,8 @@
   }
   /* the scene behind the card: a lit emerald arch frame the card
      fits inside with an equal margin on all sides, a guilloche
-     medallion on the wall behind, and blurred gold bokeh at
-     different depths drifting against the card's tilt, so the
+     medallion on the wall behind, and soft gold bokeh at
+     different depths around it, so the
      card sits IN the space instead of on top of a flat
      background. */
   .sheet-decor{position:absolute; inset:0; overflow:visible; pointer-events:none; z-index:0}
@@ -169,7 +165,7 @@
   }
   .sheet-medallion{
     position:absolute; left:50%; top:46%; width:min(96vmin, 760px); height:min(96vmin, 760px);
-    transform:translate(-50%,-50%) translate(calc(var(--px) * -20px), calc(var(--py) * -14px));
+    transform:translate(-50%,-50%);
     border-radius:50%;
     background:repeating-radial-gradient(circle, transparent 0 6px, rgba(216,183,106,.55) 6px 7px, transparent 7px 13px);
     opacity:.12;
@@ -177,33 +173,30 @@
     -webkit-mask-image:radial-gradient(circle, black 0 54%, transparent 72%);
   }
   /* out-of-focus lights floating in the room, each at its own depth */
-  .orb{
-    position:absolute; border-radius:50%; pointer-events:none;
-    transform:translate(calc(var(--px) * var(--depth, -18px)), calc(var(--py) * var(--depth, -18px)));
-  }
-  .orb.o1{left:4%; top:9%; width:120px; height:120px; --depth:-26px;
-    background:radial-gradient(circle, rgba(243,217,139,.34), rgba(243,217,139,0) 68%); filter:blur(10px)}
-  .orb.o2{right:2%; top:20%; width:170px; height:170px; --depth:-38px;
-    background:radial-gradient(circle, rgba(240,150,170,.26), rgba(240,150,170,0) 68%); filter:blur(16px)}
-  .orb.o3{left:0%; bottom:16%; width:190px; height:190px; --depth:-32px;
-    background:radial-gradient(circle, rgba(120,210,185,.24), rgba(120,210,185,0) 68%); filter:blur(18px)}
-  .orb.o4{right:7%; bottom:6%; width:96px; height:96px; --depth:-20px;
-    background:radial-gradient(circle, rgba(243,217,139,.30), rgba(243,217,139,0) 68%); filter:blur(8px)}
-  .orb.o5{left:14%; top:44%; width:56px; height:56px; --depth:-46px;
-    background:radial-gradient(circle, rgba(255,240,200,.36), rgba(255,240,200,0) 68%); filter:blur(5px)}
+  /* the radial gradients are already soft-edged, so no blur
+     filter is needed on these (blur was a big phone cost) */
+  .orb{position:absolute; border-radius:50%; pointer-events:none}
+  .orb.o1{left:4%; top:9%; width:120px; height:120px;
+    background:radial-gradient(circle, rgba(243,217,139,.34), rgba(243,217,139,0) 68%)}
+  .orb.o2{right:2%; top:20%; width:170px; height:170px;
+    background:radial-gradient(circle, rgba(240,150,170,.26), rgba(240,150,170,0) 68%)}
+  .orb.o3{left:0%; bottom:16%; width:190px; height:190px;
+    background:radial-gradient(circle, rgba(120,210,185,.24), rgba(120,210,185,0) 68%)}
+  .orb.o4{right:7%; bottom:6%; width:96px; height:96px;
+    background:radial-gradient(circle, rgba(243,217,139,.30), rgba(243,217,139,0) 68%)}
+  .orb.o5{left:14%; top:44%; width:56px; height:56px;
+    background:radial-gradient(circle, rgba(255,240,200,.36), rgba(255,240,200,0) 68%)}
   .space-ornament{
     flex:1 1 0; min-height:0; width:100%; position:relative; z-index:1;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     pointer-events:none; color:#d8b76a;
-    transform:translate(calc(var(--px) * -7px), calc(var(--py) * -5px));
   }
   .space-ornament .ag{
     font-family:"Great Vibes",cursive; font-size:27px; line-height:1;
     letter-spacing:-.1em; padding-right:.1em; color:#e8cf8f;
     text-shadow:0 0 18px rgba(243,217,139,.55), 0 2px 8px rgba(0,0,0,.5);
   }
-  .space-ornament svg{width:min(168px, 44vw); height:auto; display:block; opacity:.92;
-    filter:drop-shadow(0 0 7px rgba(243,217,139,.4)) drop-shadow(0 2px 5px rgba(0,0,0,.5))}
+  .space-ornament svg{width:min(168px, 44vw); height:auto; display:block; opacity:.92}
   /* the AG ornament and flourish live in the room above and below
      the frame — designed space, clear of the frame's edge — so
      nothing crowds the equal margin inside it */
@@ -254,7 +247,6 @@
     bottom:calc((var(--fit-gap) + 34px) * -1); height:44px; z-index:0;
     border-radius:50%; pointer-events:none;
     background:radial-gradient(ellipse at center, rgba(0,0,0,.55), rgba(0,0,0,0) 68%);
-    filter:blur(9px);
     transform:translateZ(-56px) scaleX(.94);
   }
   .flipper{
@@ -268,17 +260,18 @@
   }
   .face.back{transform:rotateY(180deg)}
   /* the same room light falls on every page — cover photo and
-     inside pages alike — moving with the tilt, so no page reads
-     as a flat image pasted over the background */
+     inside pages alike — so no page reads as a flat image
+     pasted over the background */
   .face::before{
     content:""; position:absolute; inset:0; z-index:5; pointer-events:none;
+    /* static room light (no blend mode, nothing moves it), so
+       the tilting card never repaints this layer */
     background:
-      radial-gradient(ellipse 78% 52% at calc(50% + var(--px) * 34%) calc(14% + var(--py) * 20%),
-        rgba(255,246,214,.34), rgba(255,246,214,0) 58%),
-      linear-gradient(calc(102deg + var(--px) * 26deg),
-        rgba(255,255,255,.16), rgba(255,255,255,0) 38%,
-        rgba(30,20,5,0) 66%, rgba(30,20,5,.17));
-    mix-blend-mode:soft-light;
+      radial-gradient(ellipse 78% 52% at 50% 14%,
+        rgba(255,246,214,.18), rgba(255,246,214,0) 58%),
+      linear-gradient(102deg,
+        rgba(255,255,255,.10), rgba(255,255,255,0) 38%,
+        rgba(30,20,5,0) 66%, rgba(30,20,5,.12));
   }
   /* page edges catch and lose light: gold rim, shaded sides */
   .face::after{
@@ -297,8 +290,8 @@
   @keyframes flipShade{0%,100%{opacity:.62}50%{opacity:1}}
   .shine{
     position:absolute; inset:-20%; z-index:6; pointer-events:none;
-    background:linear-gradient(115deg, transparent 38%, rgba(255,246,214,.5) 50%, transparent 62%);
-    transform:translateX(-75%); mix-blend-mode:screen;
+    background:linear-gradient(115deg, transparent 38%, rgba(255,246,214,.3) 50%, transparent 62%);
+    transform:translateX(-75%);
   }
   .flipper.flipping .shine{animation:sweep .95s ease both}
   @keyframes sweep{to{transform:translateX(75%)}}
@@ -414,29 +407,53 @@
   .guest-line[data-line="1"]{top:56.45%; font-size:5.5cqw}
   .guest-line[data-line="2"]{top:60.35%; font-size:5.5cqw}
   /* pen button, top left — shown on the cover only, where the
-     name is written. There is no music button: Aaj Sajeya simply
-     plays when the invitation opens. */
-  #guestBtn{
+     name is written. */
+  #guestBtn,#lockBtn{
     position:fixed; z-index:6;
     top:max(20px, calc(env(safe-area-inset-top) + 12px)); left:max(20px, calc(env(safe-area-inset-left) + 12px));
     display:inline-flex; align-items:center; justify-content:center;
     width:44px; height:44px; min-height:44px; padding:0;
     border-radius:50%; border:1px solid var(--control-line);
-    background:rgba(9,34,27,.55); color:#e8cf8f;
-    backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+    background:rgba(9,34,27,.78); color:#e8cf8f;
     box-shadow:0 6px 18px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,246,214,.35);
     transition:transform .15s, background .3s, color .3s;
   }
-  #guestBtn[hidden]{display:none}
-  #guestBtn:active{transform:scale(.94)}
+  #guestBtn[hidden],#lockBtn[hidden]{display:none}
+  #guestBtn:active,#lockBtn:active{transform:scale(.94)}
+  #guestBtn:focus-visible,#lockBtn:focus-visible{outline:2px solid #e8cf8f; outline-offset:3px}
   #guestBtn svg{width:19px; height:19px; display:block}
+  /* owner lock: same quiet disc, a touch smaller and dimmer
+     so a guest's eye stays on the card, not the lock */
+  #lockBtn{width:40px; height:40px; min-height:40px; opacity:.82}
+  #lockBtn svg{width:17px; height:17px; display:block}
+  /* small discreet music toggle, bottom-left corner above the
+     page buttons — never top-right. Same emerald/gold disc as
+     the pen, kept quiet until needed. */
+  #muteBtn{
+    position:fixed; z-index:6;
+    left:max(16px, calc(env(safe-area-inset-left) + 10px));
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 96px);
+    display:inline-flex; align-items:center; justify-content:center;
+    width:44px; height:44px; min-height:44px; padding:0;
+    border-radius:50%; border:1px solid var(--control-line);
+    background:rgba(9,34,27,.72); color:#e8cf8f; opacity:.85;
+    box-shadow:0 6px 18px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,246,214,.35);
+    transition:transform .15s, opacity .2s;
+  }
+  #muteBtn:active{transform:scale(.94)}
+  #muteBtn:focus-visible{outline:2px solid #e8cf8f; outline-offset:3px}
+  #muteBtn svg{width:19px; height:19px; display:block}
+  #muteBtn .icon-muted{display:none}
+  #muteBtn[aria-pressed="true"]{opacity:.6}
+  #muteBtn[aria-pressed="true"] .icon-sound{display:none}
+  #muteBtn[aria-pressed="true"] .icon-muted{display:block}
   /* guest-name sheet: an ivory card with the same double gold rule
      as the invitation itself, not an app dialog */
-  #guestSheet{
+  #guestSheet,#pinSheet{
     position:fixed; inset:0; z-index:20; display:grid; place-items:center;
     padding:18px; overflow:auto; background:rgba(7,26,20,.64);
   }
-  #guestSheet[hidden]{display:none}
+  #guestSheet[hidden],#pinSheet[hidden]{display:none}
   .guest-panel{
     position:relative; width:min(420px, 100%); max-height:calc(100dvh - 36px); overflow:auto;
     background:radial-gradient(ellipse 120% 80% at 50% 0%, #fdf9ec, transparent), var(--ivory);
@@ -454,6 +471,16 @@
   .guest-panel .guest-note{
     font-size:17px; font-weight:600; line-height:1.4; margin:8px 0 20px;
   }
+  .pin-panel{width:min(340px, 100%)}
+  .pin-field{display:block; margin:0 0 6px}
+  .pin-field input{
+    width:170px; max-width:100%; border:0; border-bottom:1px solid rgba(168,132,44,.65);
+    background:transparent; border-radius:0; padding:4px 4px 8px;
+    font-family:"Marcellus",serif; font-size:30px; letter-spacing:.55em; text-indent:.55em;
+    color:var(--ink); text-align:center; outline:none;
+  }
+  .pin-field input:focus{border-bottom:2px solid var(--gold); padding-bottom:7px}
+  .pin-field input::placeholder{color:rgba(61,50,37,.32); letter-spacing:.35em; text-indent:.35em}
   .guest-field{display:block; text-align:left; margin:0 0 16px}
   .guest-field span{
     display:block; font-family:"Marcellus",serif; text-transform:uppercase;
@@ -471,7 +498,7 @@
   .guest-actions button{
     min-height:50px; padding:0 18px; border-radius:3px;
     font-size:13px; letter-spacing:.2em; text-indent:.2em; text-transform:uppercase;
-    transition:filter .2s, transform .15s;
+    transition:background .2s, transform .15s;
   }
   .guest-actions button:active{transform:scale(.985)}
   .guest-actions button:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
@@ -481,7 +508,7 @@
     box-shadow:inset 0 0 0 3px rgba(255,248,230,.28), inset 0 1px 0 rgba(255,248,230,.45);
     text-shadow:0 1px 2px rgba(74,54,8,.45);
   }
-  .guest-actions .write:hover{filter:brightness(1.06)}
+  .guest-actions .write:hover{background:linear-gradient(180deg, #c39c46, #a8842c)}
   /* the main way to send it: the card itself, as a picture with
      the guest's name on it, straight into WhatsApp */
   .guest-actions .whatsapp{
@@ -492,7 +519,7 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(11,110,57,.32);
     text-shadow:0 1px 2px rgba(4,60,30,.45);
   }
-  .guest-actions .whatsapp:hover{filter:brightness(1.06)}
+  .guest-actions .whatsapp:hover{background:linear-gradient(180deg, #25b862, #159a52)}
   .guest-actions .whatsapp svg{width:22px; height:22px; flex:none}
   .guest-actions .whatsapp[disabled]{opacity:.65}
   .guest-actions .copy-link{
@@ -512,7 +539,7 @@
     min-height:44px; color:var(--gold-deep); background:transparent; border:0;
     font-size:12px;
   }
-  #closeGuestBtn{
+  #closeGuestBtn,#closePinBtn{
     position:absolute; top:8px; right:8px; width:44px; height:44px; min-height:44px;
     padding:0; border:0; background:transparent; color:var(--gold-deep);
     font-family:"Cormorant Garamond", Georgia, serif; font-size:26px; line-height:1;
@@ -570,7 +597,7 @@
     min-height:50px; padding:0 22px; border-radius:3px;
     font-size:13.5px; letter-spacing:.22em; text-indent:.22em;
     text-transform:uppercase; white-space:nowrap;
-    transition:filter .2s, transform .15s, background .2s;
+    transition:transform .15s, background .2s;
   }
   .nav-btn:active{transform:scale(.985)}
   .nav-btn:focus-visible{outline:2px solid #e8cf8f; outline-offset:3px}
@@ -592,7 +619,7 @@
                0 6px 16px rgba(0,0,0,.4);
     text-shadow:0 1px 2px rgba(74,54,8,.45);
   }
-  .nav-btn.primary:hover{filter:brightness(1.06)}
+  .nav-btn.primary:hover{background:linear-gradient(180deg, #c39c46, #a8842c)}
   @media (max-width:520px){
     .nav{gap:10px}
     .nav-btn{padding:0 14px; font-size:12.5px; letter-spacing:.16em; text-indent:.16em}
@@ -607,12 +634,30 @@
 <div class="sheet-frame" aria-hidden="true"></div>
 <div id="petalsBack" aria-hidden="true"></div>
 <div id="petals" aria-hidden="true"></div>
-<button id="guestBtn" type="button" aria-haspopup="dialog" aria-label="Write guest name on the front page" title="Write guest name">
+<button id="guestBtn" type="button" hidden aria-haspopup="dialog" aria-label="Write guest name on the front page" title="Write guest name">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M12 3.5 17.5 9 12 20.5 6.5 9Z"/>
     <path d="M6.5 9h11"/>
     <circle cx="12" cy="13.2" r="1.15" fill="currentColor" stroke="none"/>
     <path d="M12 14.4v6.1"/>
+  </svg>
+</button>
+<button id="lockBtn" type="button" aria-haspopup="dialog" aria-label="Owner unlock" title="Owner unlock">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="5" y="10.5" width="14" height="9.5" rx="2"/>
+    <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+    <circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/>
+  </svg>
+</button>
+<button id="muteBtn" type="button" aria-pressed="false" aria-label="Mute music" title="Mute music">
+  <svg class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor" stroke="none"/>
+    <path d="M15 9.5a4 4 0 0 1 0 5"/>
+    <path d="M17.5 7a7.5 7.5 0 0 1 0 10"/>
+  </svg>
+  <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor" stroke="none"/>
+    <path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
   </svg>
 </button>
 
@@ -685,6 +730,23 @@
       <p class="guest-status" id="guestStatus" aria-live="polite" hidden></p>
       <button class="download" id="downloadGuestBtn" type="button">Download Front Page</button>
       <button class="clear" id="clearGuestBtn" type="button">Clear Name</button>
+    </div>
+  </form>
+</div>
+
+<div id="pinSheet" hidden>
+  <form class="guest-panel pin-panel" id="pinForm" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <button id="closePinBtn" type="button" aria-label="Close">&times;</button>
+    <h2 id="pinTitle">Owner PIN</h2>
+    <p class="guest-note">Enter the 4-digit PIN to write a guest name and send the card.</p>
+    <label class="pin-field">
+      <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*"
+             maxlength="4" autocomplete="off" aria-label="4-digit PIN" placeholder="••••">
+    </label>
+    <div class="guest-actions">
+      <button class="write" type="submit">Unlock</button>
+      <p class="guest-status" id="pinStatus" aria-live="polite" hidden></p>
+      <button class="clear" id="cancelPinBtn" type="button">Cancel</button>
     </div>
   </form>
 </div>
@@ -816,6 +878,13 @@
 <script>
 (function(){
   "use strict";
+  /* Owner PIN: plug the 4-digit PIN in here, between the quotes.
+     While it is empty the owner controls (pen, name typing,
+     Copy Invitation Link, Send Card on WhatsApp, Download Front
+     Page) stay locked for everyone; guests only see the name
+     from their link and the invitation itself. */
+  const OWNER_PIN = "";
+  var ownerUnlocked = false;
   var LABELS = ["Cover","The Invitation","Auspicious Moments","R.S.V.P."];
   var NEXT_LABEL = ["Open Invitation ›","Next Page ›","Next Page ›","Back to Cover ›"];
   var flipper = document.getElementById("flipper");
@@ -834,7 +903,8 @@
   function sync(){
     nextBtn.textContent = NEXT_LABEL[page];
     prevBtn.hidden = page === 0;
-    guestBtn.hidden = page !== 0;
+    guestBtn.hidden = page !== 0 || !ownerUnlocked;
+    lockBtn.hidden = page !== 0 || ownerUnlocked;
     flipper.setAttribute("aria-label",
       "Wedding invitation card, page " + (page + 1) + " of 4: " + LABELS[page] +
       ". Activate to turn the page.");
@@ -850,6 +920,11 @@
      also saves the cover with the name on it as a picture.
      Nothing is stored. */
   var guestBtn = document.getElementById("guestBtn");
+  var lockBtn = document.getElementById("lockBtn");
+  var pinSheet = document.getElementById("pinSheet");
+  var pinForm = document.getElementById("pinForm");
+  var pinInput = document.getElementById("pinInput");
+  var pinStatus = document.getElementById("pinStatus");
   var guestSheet = document.getElementById("guestSheet");
   var guestForm = document.getElementById("guestForm");
   var guestInputs = [
@@ -909,6 +984,7 @@
     guestStatus.hidden = !text;
   }
   function openGuestSheet(){
+    if (!ownerUnlocked) return;
     guestInputs.forEach(function(input, i){ input.value = guestLines[i]; });
     setGuestStatus("");
     copyGuestLinkBtn.textContent = "Copy Invitation Link";
@@ -920,16 +996,73 @@
     guestBtn.focus();
   }
   guestBtn.addEventListener("click", openGuestSheet);
+  /* ---- owner PIN lock ----
+     Guests see only the small lock. Tapping it asks for the PIN;
+     the right PIN reveals the pen (and with it name typing, Copy
+     Invitation Link, Send Card on WhatsApp and Download Front
+     Page) for this visit only — nothing is stored, so reopening
+     the card locks it again. */
+  function setPinStatus(text){
+    pinStatus.textContent = text;
+    pinStatus.hidden = !text;
+  }
+  function openPinSheet(){
+    pinInput.value = "";
+    setPinStatus("");
+    pinSheet.hidden = false;
+    pinInput.focus();
+  }
+  function closePinSheet(){
+    pinSheet.hidden = true;
+    pinInput.value = "";
+    if (!ownerUnlocked) lockBtn.focus();
+  }
+  function tryUnlock(){
+    if (!OWNER_PIN){
+      setPinStatus("PIN is not set yet.");
+      pinInput.value = "";
+      pinInput.focus();
+      return;
+    }
+    if (pinInput.value === OWNER_PIN){
+      ownerUnlocked = true;
+      pinSheet.hidden = true;
+      pinInput.value = "";
+      setPinStatus("");
+      sync();
+      guestBtn.focus();
+    } else {
+      setPinStatus("Wrong PIN — try again.");
+      pinInput.value = "";
+      pinInput.focus();
+    }
+  }
+  lockBtn.addEventListener("click", openPinSheet);
+  document.getElementById("closePinBtn").addEventListener("click", closePinSheet);
+  document.getElementById("cancelPinBtn").addEventListener("click", closePinSheet);
+  pinSheet.addEventListener("click", function(e){
+    if (e.target === pinSheet) closePinSheet();
+  });
+  pinForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    tryUnlock();
+  });
+  pinInput.addEventListener("input", function(){
+    pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 4);
+    if (pinInput.value.length === 4) tryUnlock();
+  });
   document.getElementById("closeGuestBtn").addEventListener("click", closeGuestSheet);
   guestSheet.addEventListener("click", function(e){
     if (e.target === guestSheet) closeGuestSheet();
   });
   guestForm.addEventListener("submit", function(e){
     e.preventDefault();
+    if (!ownerUnlocked) return;
     readGuestInputs();
     closeGuestSheet();
   });
   document.getElementById("clearGuestBtn").addEventListener("click", function(){
+    if (!ownerUnlocked) return;
     guestInputs.forEach(function(input){ input.value = ""; });
     readGuestInputs();
     setGuestStatus("");
@@ -949,6 +1082,7 @@
     return parts.length ? INVITATION_LINK + "#" + parts.join("&") : "";
   }
   copyGuestLinkBtn.addEventListener("click", function(){
+    if (!ownerUnlocked) return;
     readGuestInputs();
     var link = guestLink();
     if (!link){
@@ -1056,6 +1190,7 @@
      sharing is not available (most desktops), the card picture
      is downloaded and the caption copied, ready to attach. */
   sendWhatsAppBtn.addEventListener("click", function(){
+    if (!ownerUnlocked) return;
     readGuestInputs();
     var link = guestLink();
     if (!link){
@@ -1114,6 +1249,7 @@
 
   /* Save the front page picture with the name on it. */
   downloadGuestBtn.addEventListener("click", function(){
+    if (!ownerUnlocked) return;
     readGuestInputs();
     var label = downloadGuestBtn.textContent;
     downloadGuestBtn.disabled = true;
@@ -1157,6 +1293,10 @@
   nextBtn.addEventListener("click", next);
   prevBtn.addEventListener("click", prev);
   document.addEventListener("keydown", function(e){
+    if (!pinSheet.hidden){
+      if (e.key === "Escape") closePinSheet();
+      return;
+    }
     if (!guestSheet.hidden){
       if (e.key === "Escape") closeGuestSheet();
       return;
@@ -1169,7 +1309,7 @@
     var r = flipper.getBoundingClientRect();
     /* a tap on the printed "To," lines writes the guest name
        instead of turning the page */
-    if (page === 0){
+    if (page === 0 && ownerUnlocked){
       var x = (e.clientX - r.left) / r.width;
       var y = (e.clientY - r.top) / r.height;
       if (x > 0.24 && x < 0.80 && y > 0.46 && y < 0.64){
@@ -1196,34 +1336,41 @@
   sync();
 
   /* ---- 3D tilt: the card floats in the arch ----
-     A slow idle sway keeps it alive; moving the pointer (or a
-     finger) tilts it further. The same position drives the light
-     on the page face, the shadow on the arch wall and the
-     parallax of arch, orbs and ornaments, so every page — cover
-     and inside pages — blends into the scene like a physical
-     card instead of a flat image over a background. */
+     Kept deliberately cheap for mid-range phones: the only
+     thing that moves is the tilt element's transform (no CSS
+     variables, so the card face, orbs and ornaments never
+     repaint), updates are capped at about 30 a second, the
+     idle sway is slow and small, only a mouse or pen steers
+     it (a finger is busy turning pages), and it rests while
+     a page is flipping or the guest sheet is open. The arch,
+     the printed light on the face and the cover stay as they
+     were — the card still reads as a physical invitation. */
   if (!reduced){
     var tiltEl = document.getElementById("tilt");
-    var rootEl = document.documentElement;
     var targetX = 0, targetY = 0, curX = 0, curY = 0;
-    var lastPointer = -10000;
+    var lastPointer = -10000, lastFrame = 0, lastTransform = "";
     window.addEventListener("pointermove", function(e){
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
       targetX = (e.clientX / window.innerWidth) * 2 - 1;
       targetY = (e.clientY / window.innerHeight) * 2 - 1;
       lastPointer = performance.now();
     }, {passive:true});
     var tiltFrame = function(now){
-      var idle = now - lastPointer > 2600;
-      var goalX = idle ? Math.sin(now / 2400) * 0.42 : targetX;
-      var goalY = idle ? Math.cos(now / 3100) * 0.24 : targetY;
-      curX += (goalX - curX) * 0.055;
-      curY += (goalY - curY) * 0.055;
-      tiltEl.style.transform =
-        "rotateX(" + (-curY * 5.5).toFixed(3) + "deg) " +
-        "rotateY(" + (curX * 7.5).toFixed(3) + "deg)";
-      rootEl.style.setProperty("--px", curX.toFixed(3));
-      rootEl.style.setProperty("--py", curY.toFixed(3));
       requestAnimationFrame(tiltFrame);
+      if (now - lastFrame < 33) return;
+      lastFrame = now;
+      if (busy || !guestSheet.hidden || !pinSheet.hidden) return;
+      var idle = now - lastPointer > 2600;
+      var goalX = idle ? Math.sin(now / 3600) * 0.3 : targetX;
+      var goalY = idle ? Math.cos(now / 4600) * 0.18 : targetY;
+      curX += (goalX - curX) * 0.09;
+      curY += (goalY - curY) * 0.09;
+      var t = "rotateX(" + (-curY * 4).toFixed(2) + "deg) " +
+              "rotateY(" + (curX * 5.5).toFixed(2) + "deg)";
+      if (t !== lastTransform){
+        tiltEl.style.transform = t;
+        lastTransform = t;
+      }
     };
     requestAnimationFrame(tiltFrame);
   }
@@ -1240,16 +1387,14 @@
         p.style.left = Math.random() * 100 + "vw";
         p.style.animationDuration = (front ? 8 : 11) + Math.random() * 8 + "s";
         p.style.animationDelay = -Math.random() * 14 + "s";
-        /* nearest petals fall out of focus, like a real camera */
-        if (front && i % 3 === 0) p.style.filter = "blur(2.4px)";
-        if (!front) p.style.filter = "blur(1.2px) brightness(.82)";
+        /* no blur filter on petals — depth comes from size alone */
         box.appendChild(p);
       }
     };
-    makePetals(document.getElementById("petalsBack"), 8, false);
+    makePetals(document.getElementById("petalsBack"), 3, false);
     var frontBox = document.getElementById("petals");
-    makePetals(frontBox, 9, true);
-    for (var j = 0; j < 16; j++){
+    makePetals(frontBox, 4, true);
+    for (var j = 0; j < 6; j++){
       var spark = document.createElement("span");
       spark.className = "spark";
       var ss = 2 + Math.random() * 2.6;
@@ -1263,14 +1408,21 @@
   }
 
   /* ---- background music: "Aaj Sajeya" by Goldie Sohel ----
-     The song's official Apple Music preview clip, looped. There
-     is no music button — it simply plays when the invitation
-     opens. Autoplay is attempted the moment the page loads; if
-     the browser blocks sound before any tap, the very first
-     touch anywhere (the press on Open Invitation itself, before
-     the page turns) starts it instead. */
+     The song's official Apple Music preview clip, looped. It
+     plays when the invitation opens; autoplay is attempted the
+     moment the page loads, and if the browser blocks sound
+     before any tap, the very first touch anywhere (the press
+     on Open Invitation itself, before the page turns) starts
+     it instead. The small speaker in the bottom-left corner
+     mutes it without leaving the page. Leaving stops it by
+     itself: hidden tab pauses (and resumes on return, unless
+     muted), pagehide pauses and releases the audio, and
+     beforeunload pauses — so closing the tab ends the music. */
   var song = document.getElementById("songAudio");
+  var muteBtn = document.getElementById("muteBtn");
+  var SONG_SRC = song.getAttribute("src");
   var musicPlaying = false, fadeTimer = null;
+  var userMuted = false, resumeOnVisible = false;
   var TARGET_VOLUME = 0.85;
 
   function fadeTo(target, ms){
@@ -1282,9 +1434,22 @@
       if (i >= steps) clearInterval(fadeTimer);
     }, 40);
   }
+  function stopMusic(){
+    clearInterval(fadeTimer);
+    fadeTimer = null;
+    musicPlaying = false;
+    try{ song.pause(); }catch(e){ /* already stopped */ }
+  }
+  function updateMuteBtn(){
+    muteBtn.setAttribute("aria-pressed", userMuted ? "true" : "false");
+    muteBtn.setAttribute("aria-label", userMuted ? "Unmute music" : "Mute music");
+    muteBtn.title = userMuted ? "Unmute music" : "Mute music";
+  }
 
   function startMusic(){
-    if (musicPlaying) return;
+    if (musicPlaying || userMuted || document.hidden) return;
+    /* restore the source if pagehide released it (bfcache return) */
+    if (!song.getAttribute("src")) song.src = SONG_SRC;
     musicPlaying = true;
     /* audible straight away, then a short rise to full volume —
        no long silent fade-in that feels like a late start */
@@ -1298,22 +1463,57 @@
     fadeTo(TARGET_VOLUME, 450);
   }
 
-  song.addEventListener("error", function(){ musicPlaying = false; });
+  song.addEventListener("error", function(){
+    if (song.getAttribute("src")) musicPlaying = false;
+  });
+  /* mute / unmute from the bottom-left speaker */
+  muteBtn.addEventListener("click", function(){
+    userMuted = !userMuted;
+    resumeOnVisible = false;
+    updateMuteBtn();
+    if (userMuted) stopMusic(); else startMusic();
+  });
   /* If autoplay was blocked, the earliest possible touch starts
      the song — capture phase, on the press itself, so it is
      already playing as Open Invitation turns the page, not after
-     the next page. */
+     the next page. Taps on links and on the mute speaker are
+     left to do their own job. */
   function firstTouchStartsMusic(e){
-    if (musicPlaying) return;
-    if (e.target && e.target.closest && e.target.closest("a")) return;
+    if (musicPlaying || userMuted) return;
+    if (e.target && e.target.closest &&
+        e.target.closest("a, #muteBtn")) return;
     startMusic();
   }
   ["pointerdown","touchstart","click","keydown"].forEach(function(type){
     document.addEventListener(type, firstTouchStartsMusic, true);
   });
+  /* stop on leave: hidden tab pauses, closing releases */
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden){
+      resumeOnVisible = musicPlaying && !song.paused && !userMuted;
+      stopMusic();
+    } else if (resumeOnVisible){
+      resumeOnVisible = false;
+      startMusic();
+    }
+  });
+  window.addEventListener("pagehide", function(){
+    resumeOnVisible = false;
+    stopMusic();
+    song.removeAttribute("src");
+    song.load();
+  });
+  window.addEventListener("beforeunload", function(){
+    resumeOnVisible = false;
+    stopMusic();
+  });
   /* start the moment the invitation opens */
+  updateMuteBtn();
   startMusic();
-  window.addEventListener("pageshow", startMusic);
+  window.addEventListener("pageshow", function(e){
+    if (e.persisted && !song.getAttribute("src")) song.src = SONG_SRC;
+    startMusic();
+  });
 })();
 </script>
 </body>
